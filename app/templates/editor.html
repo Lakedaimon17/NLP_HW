@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}Редактор · MiniWiki{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('home') }}">Все страницы</a></p>
+<h1>{{ 'Редактировать страницу' if editing else 'Создать страницу' }}</h1>
+{% if error %}<p role="alert" class="error">{{ error }}</p>{% endif %}
+<form action="{{ action }}" method="post" class="fields">
+  <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+  <div class="page-meta">
+    <label>Путь <input name="path" value="{{ form.path }}" placeholder="/docs/nlp" maxlength="512" required></label>
+    <label>Заголовок <input name="title" value="{{ form.title }}" maxlength="200" required></label>
+  </div>
+  <label class="checkbox"><input name="is_public" type="checkbox" value="true" {% if form.is_public %}checked{% endif %}> Тег public — доступно читателям</label>
+  <label for="page-tags">Другие теги через запятую</label>
+  <input id="page-tags" name="tags" value="{{ form.tags }}" placeholder="nlp, лингвистика">
+  <div class="editor-grid">
+    <div class="markdown-field">
+      <label for="markdown">Markdown</label>
+      <textarea id="markdown" name="markdown" rows="16" maxlength="100000">{{ form.markdown }}</textarea>
+    </div>
+    <section aria-labelledby="preview-title">
+      <h2 id="preview-title">Предпросмотр</h2>
+      <div id="preview" class="panel prose preview" aria-live="polite"></div>
+    </section>
+  </div>
+  <div class="actions">
+    <button class="primary" type="submit">Сохранить</button>
+    <button class="quiet" type="button"
+            hx-post="{{ url_for('preview_page') }}" hx-target="#preview" hx-include="closest form"
+            hx-trigger="click, input changed delay:350ms from:#markdown{% if editing %}, load{% endif %}"
+            hx-sync="this:replace">Обновить предпросмотр</button>
+  </div>
+</form>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', path='htmx.min.js') }}" defer></script>{% endblock %}

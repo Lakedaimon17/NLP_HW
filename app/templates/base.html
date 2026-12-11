@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="htmx-config" content='{"allowEval":false,"allowScriptTags":false,"selfRequestsOnly":true}'>
+  <title>{% block title %}MiniWiki{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', path='wiki.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <a class="brand" href="{{ url_for('home') }}">MiniWiki</a>
+      {% if session %}
+      <nav class="actions" aria-label="Учётная запись">
+        <span>{{ session.user.username }}</span>
+        <form action="{{ url_for('logout') }}" method="post">
+          <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+          <button type="submit" class="quiet">Выйти</button>
+        </form>
+      </nav>
+      {% endif %}
+    </div>
+  </header>
+  <main class="shell">{% block content %}{% endblock %}</main>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

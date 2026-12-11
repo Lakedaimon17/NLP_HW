@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}{{ page.title }} · MiniWiki{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('home') }}">Все страницы</a> <code class="path">{{ page.path }}</code></p>
+<div class="page-heading">
+  <h1>{{ page.title }}</h1>
+  {% if session.user.can_write_pages %}
+  <a class="quiet" href="{{ url_for('edit_page', path=page.route) }}">Редактировать</a>
+  {% endif %}
+</div>
+{% if page.tags %}
+<ul class="tag-links" aria-label="Теги страницы">
+  {% for name in page.tags %}<li><a href="{{ url_for('home').include_query_params(tag=name) }}">{{ name }}</a></li>{% endfor %}
+</ul>
+{% endif %}
+<article class="panel prose">{{ rendered_html | safe }}</article>
+{% if session.user.can_write_pages %}
+<details class="delete">
+  <summary>Удалить страницу</summary>
+  <form action="{{ url_for('delete_page', path=page.route) }}" method="post">
+    <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+    <p>Будет удалена только страница <code>{{ page.path }}</code>.</p>
+    <button class="danger" type="submit">Подтвердить удаление</button>
+  </form>
+</details>
+{% endif %}
+{% endblock %}

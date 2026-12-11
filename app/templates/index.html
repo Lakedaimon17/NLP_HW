@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% block title %}Страницы · MiniWiki{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <h1>Страницы</h1>
+  <div class="actions">
+    {% if session.user.can_export %}<a class="quiet" href="{{ url_for('export_pages') }}">Скачать ZIP</a>{% endif %}
+    {% if session.user.can_write_pages %}<a class="primary" href="{{ url_for('new_page') }}">Создать страницу</a>{% endif %}
+  </div>
+</div>
+<div class="discovery-layout">
+  <nav class="panel tree" aria-labelledby="tree-heading">
+    <h2 id="tree-heading">Дерево страниц</h2>
+    {% if tree %}
+    <ul>
+      {% for node in tree %}
+      {% if node is none %}</ul></li>{% else %}
+      <li>
+        {% if node.title is not none %}
+        <a href="{{ url_for('view_page', path=node.path[1:]) }}">{{ node.title }}</a>
+        {% else %}
+        <span>{{ node.segment }}</span>
+        {% endif %}
+        {% if node.children %}<ul>{% else %}</li>{% endif %}
+      {% endif %}
+      {% endfor %}
+    </ul>
+    {% else %}<p>Нет доступных страниц.</p>{% endif %}
+  </nav>
+
+  <section aria-label="Поиск страниц">
+    <form class="panel discovery-form" action="{{ url_for('home') }}" method="get">
+      <label for="search-query">Поиск по заголовку или тексту</label>
+      <input id="search-query" type="search" name="q" value="{{ q }}" maxlength="256">
+      <label for="search-tag">Тег</label>
+      <select id="search-tag" name="tag">
+        <option value="">Все теги</option>
+        {% for name in tags %}<option value="{{ name }}" {% if tag == name %}selected{% endif %}>{{ name }}</option>{% endfor %}
+      </select>
+      <div class="actions">
+        <button class="primary" type="submit">Найти</button>
+        {% if q or tag %}<a class="quiet" href="{{ url_for('home') }}">Сбросить</a>{% endif %}
+      </div>
+    </form>
+    {% if pages %}
+    <ul class="page-list panel" aria-label="Результаты поиска">
+      {% for page in pages %}
+      <li>
+        <a href="{{ url_for('view_page', path=page.route) }}">{{ page.title }}</a><code>{{ page.path }}</code>
+        {% if page.tags %}
+        <div class="tag-links">
+          {% for name in page.tags %}<a href="{{ url_for('home').include_query_params(q=q, tag=name) }}">{{ name }}</a>{% endfor %}
+        </div>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="panel">{{ 'Страницы не найдены.' if q or tag else 'Нет доступных страниц.' }}</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

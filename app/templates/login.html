@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}Вход · MiniWiki{% endblock %}
+{% block content %}
+<section class="panel sign-in">
+  <h1>Вход в MiniWiki</h1>
+  {% if rejected %}<p role="alert" class="error">Имя пользователя или пароль не подошли.</p>{% endif %}
+  <form method="post" action="{{ url_for('login') }}" class="fields">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label>Имя пользователя <input name="username" autocomplete="username" required></label>
+    <label>Пароль <input type="password" name="password" autocomplete="current-password" required></label>
+    <button type="submit" class="primary">Войти</button>
+  </form>
+</section>
+{% endblock %}
